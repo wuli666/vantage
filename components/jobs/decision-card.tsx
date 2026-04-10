@@ -1,5 +1,6 @@
 import React from "react";
 import type { DashboardJob } from "@/lib/types";
+import { FeedbackButtons } from "@/components/jobs/feedback-buttons";
 
 type DecisionCardProps = {
   job: DashboardJob;
@@ -85,6 +86,12 @@ export function DecisionCard({ job }: DecisionCardProps) {
           </ul>
         </div>
       )}
+
+      {/* Feedback: train the system to understand your preferences */}
+      <div className="decision-card__feedback">
+        <span className="form-label__text">这个评估准不准？</span>
+        <FeedbackButtons jobId={job.id} />
+      </div>
     </section>
   );
 }

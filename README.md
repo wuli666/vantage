@@ -87,6 +87,8 @@ Lightweight project management with inline add bar. Projects feed into the AI's 
 | **Auto Apply** | Headless Playwright: sends custom opener on BOSS (headless by default) |
 | **30-min Auto Monitor** | Background scan every 30 min, rolling window of top 40 jobs |
 | **Streaming UI** | Jobs appear one-by-one as scanned; scores fill in chunk-by-chunk |
+| **Self-Evolution** | Thumbs up/down feedback trains the system; persona auto-refreshes over time |
+| **Platform Connections** | One-page login management for BOSS / 知乎 / 小红书 / 微博 |
 
 ---
 
@@ -180,6 +182,109 @@ Vantage calls any OpenAI-compatible endpoint. Switch with one env var:
 | **vLLM** | `OPENAI_BASE_URL=http://host:8000/v1` |
 | **Ollama** | `OPENAI_BASE_URL=http://localhost:11434/v1` |
 | **OpenAI** | `OPENAI_BASE_URL=https://api.openai.com/v1` |
+
+---
+
+## Self-Evolution — The More You Use It, The Better It Gets
+
+Vantage doesn't just score jobs — it **learns your preferences** over time through a 3-layer evolution system:
+
+### Layer 1: Implicit Behavioral Signals (automatic)
+
+Every action you take teaches the system:
+
+| Your action | What Vantage learns | How it adapts |
+|---|---|---|
+| Skip a high-scoring job | "User doesn't want this type despite technical match" | Downweight similar jobs |
+| Apply after seeing "建议投递" | "This score range + company type = user approves" | Reinforce similar patterns |
+| Say "薪资太低" in Chat | "Salary floor is higher than configured" | Adjust persona.salary_baseline |
+| Delete / ignore a job | "This direction is unwanted" | Add to negative keywords |
+
+Signals are stored in `data/user-signals.json` and injected into the LLM context during analysis.
+
+### Layer 2: Explicit Feedback (user-driven)
+
+Every Decision Card has **thumbs up / thumbs down** buttons:
+
+- **👍 合理** — "This assessment is accurate, I'd consider this job"
+- **👎 不准** — "This is wrong" + optional reason input (e.g., "薪资太低", "方向不对")
+
+Feedback is stored per-job and used as few-shot examples in the next batch analysis — the LLM literally sees "last time you scored job X at 85, but the user said it was wrong because Y, so adjust your criteria."
+
+### Layer 3: Periodic Persona Refresh (automatic)
+
+After accumulating 10+ feedback signals, Vantage auto-regenerates the candidate persona (`generate_persona()`), incorporating:
+- Updated salary expectations from user corrections
+- Refined role preferences from skip/apply patterns
+- New skill emphasis from feedback reasons
+
+The persona isn't static — it evolves with every interaction.
+
+---
+
+## NVIDIA TRT-LLM Deployment (Self-hosted Inference)
+
+Vantage supports **self-hosted LLM inference** via NVIDIA TensorRT-LLM for maximum performance and privacy. No data leaves your infrastructure.
+
+### Architecture
+
+```
+┌─────────────────────┐     ┌──────────────────────┐     ┌─────────────────┐
+│  Vantage Frontend   │────▶│  LiteLLM Proxy       │────▶│  TensorRT-LLM   │
+│  (Next.js)          │     │  (OpenAI-compatible)  │     │  (GPU Server)   │
+│  OpenAI SDK calls   │     │  Model routing &      │     │  Qwen2.5-72B    │
+│                     │     │  load balancing       │     │  AWQ INT4       │
+└─────────────────────┘     └──────────────────────┘     └─────────────────┘
+```
+
+### Deployment Steps (Spark Server)
+
+```bash
+# 1. Pull the TRT-LLM container (NVIDIA NGC)
+docker pull nvcr.io/nvidia/tritonserver:24.10-trtllm-python-py3
+
+# 2. Download model weights (Qwen2.5-72B-Instruct-AWQ from HuggingFace)
+huggingface-cli download Qwen/Qwen2.5-72B-Instruct-AWQ \
+  --local-dir /data/models/qwen2.5-72b-awq
+
+# 3. Convert checkpoint + build TensorRT engine
+python3 convert_checkpoint.py \
+  --model_dir /data/models/qwen2.5-72b-awq \
+  --output_dir /data/engines/qwen2.5-72b-ckpt \
+  --dtype float16 --quant_ckpt_path /data/models/qwen2.5-72b-awq
+
+trtllm-build \
+  --checkpoint_dir /data/engines/qwen2.5-72b-ckpt \
+  --output_dir /data/engines/qwen2.5-72b-engine \
+  --max_batch_size 8 \
+  --max_input_len 4096 \
+  --max_seq_len 8192
+
+# 4. Launch serving (OpenAI-compatible endpoint)
+trtllm-serve /data/engines/qwen2.5-72b-engine \
+  --host 0.0.0.0 --port 8000
+
+# 5. Front with LiteLLM for model routing
+litellm --config litellm_config.yaml --port 4000
+```
+
+### Switch Vantage to Self-hosted
+
+```env
+# .env.local — one line change
+OPENAI_API_KEY=dummy
+OPENAI_BASE_URL=http://spark-server:4000/v1
+```
+
+### Key Technologies
+
+| Component | Technology |
+|---|---|
+| **Inference Engine** | [NVIDIA TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) — optimized transformer inference with INT4/FP8 quantization |
+| **Serving** | NVIDIA Triton Inference Server — production-grade model serving with dynamic batching |
+| **Model** | Qwen2.5-72B-Instruct-AWQ — 72B parameter model with 4-bit quantization for single-GPU deployment |
+| **Routing** | [LiteLLM](https://github.com/BerriAI/litellm) — unified OpenAI-compatible proxy supporting 100+ providers |
+| **Quantization** | AWQ (Activation-aware Weight Quantization) — 4x memory reduction with <1% quality loss |
 
 ---
 

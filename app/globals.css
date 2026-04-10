@@ -3191,6 +3191,112 @@ textarea::placeholder,
    Skill Gap + Resume Advice cards
    ============================================================ */
 
+/* ---- Feedback buttons (thumbs up/down on Decision Card) ---- */
+.decision-card__feedback {
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.feedback__buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.feedback__btn {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+
+.feedback__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-strong);
+}
+
+.feedback__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.feedback__btn--up.is-active {
+  background: rgba(78, 202, 122, 0.12);
+  border-color: rgba(78, 202, 122, 0.4);
+  color: var(--score-high);
+}
+
+.feedback__btn--down.is-active {
+  background: rgba(224, 168, 74, 0.12);
+  border-color: rgba(224, 168, 74, 0.4);
+  color: var(--score-mid);
+}
+
+.feedback__icon { font-size: 14px; }
+.feedback__label { font-weight: 600; }
+
+.feedback__reason {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.feedback__reason-input {
+  flex: 1;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+}
+
+.feedback__reason-input:focus {
+  border-color: rgba(224, 168, 74, 0.4);
+}
+
+.feedback__reason-input::placeholder { color: var(--ink-tertiary); }
+
+.feedback__reason-btn {
+  all: unset;
+  cursor: pointer;
+  padding: 8px 14px;
+  background: var(--score-mid);
+  color: #0e0e0d;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.feedback__reason-cancel {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--focus-text-dim);
+  padding: 8px;
+}
+
+.feedback__saving {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--focus-text-dim);
+  margin-top: 8px;
+  display: block;
+}
+
 .advice-card {
   margin-bottom: 20px;
 }
