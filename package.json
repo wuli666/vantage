@@ -1,0 +1,43 @@
+{
+  "name": "boss-agent",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dashboard-first BOSS Zhipin agent MVP",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "orchestrator:dev": "tsx scripts/dev-orchestrator.ts",
+    "scan:demo": "tsx scripts/demo-scan.ts",
+    "scan:playwright": "tsx scripts/playwright_scan.ts --keyword 后端 --city 上海",
+    "scan:playwright:headed": "tsx scripts/playwright_scan.ts --keyword 后端 --city 上海 --headed --keep-open",
+    "apply:demo": "tsx scripts/demo-apply.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "markdown-to-jsx": "^9.7.15",
+    "next": "^15.2.0",
+    "pdf-parse": "^2.4.5",
+    "playwright": "^1.58.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "jsdom": "^26.0.0",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

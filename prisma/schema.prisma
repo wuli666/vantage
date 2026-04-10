@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CandidateProfile {
+  id              String   @id @default(cuid())
+  displayName     String
+  targetRoles     String[]
+  preferredCities String[]
+  salaryMin       Int?
+  salaryMax       Int?
+  stylePreferences Json
+  constraints     Json
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model CandidateProject {
+  id        String   @id @default(cuid())
+  title     String
+  summary   String
+  context   String
+  stack     String[]
+  outcomes  String[]
+  metrics   String[]
+  tags      String[]
+  embedding Unsupported("vector(1536)")?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JobPosting {
+  id               String        @id @default(cuid())
+  source           String
+  sourceJobId      String
+  url              String        @unique
+  company          String
+  title            String
+  city             String?
+  compensationText String?
+  jdRaw            String
+  structuredFields Json
+  currentState     String
+  discoveredAt     DateTime      @default(now())
+  evaluation       JobEvaluation?
+  rewriteDrafts    ResumeDraft[]
+  application      Application?
+}
+
+model JobEvaluation {
+  id             String     @id @default(cuid())
+  jobId          String     @unique
+  score          Int
+  recommendation String
+  reasons        Json
+  riskPoints     Json
+  matchedSkills  Json
+  missingSignals Json
+  job            JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model ResumeDraft {
+  id                String     @id @default(cuid())
+  jobId             String
+  version           Int
+  rewrittenHeadline String
+  rewrittenSummary  String
+  rewrittenProjects Json
+  selfIntroduction  String
+  opener            String
+  generationNotes   Json
+  confirmedAt       DateTime?
+  job               JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model Application {
+  id            String     @id @default(cuid())
+  jobId         String     @unique
+  status        String
+  resumeDraftId String?
+  submittedAt   DateTime?
+  followUpAt    DateTime?
+  failureReason String?
+  job           JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model TaskRun {
+  id           String   @id @default(cuid())
+  taskType     String
+  status       String
+  payload      Json
+  logs         Json
+  errorSummary String?
+  startedAt    DateTime @default(now())
+  finishedAt   DateTime?
+}

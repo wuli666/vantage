@@ -1,0 +1,15 @@
+node_modules/
+.next/
+data/boss-jobs.json
+data/boss-drafts.json
+data/market-insights.json
+data/candidate-persona.json
+data/agent-state.json
+data/candidate-projects.json
+data/agent-timeline.json
+data/tg-inbox.json
+.env.local
+.env
+.playwright/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
