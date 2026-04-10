@@ -2416,6 +2416,227 @@ textarea::placeholder,
   .chat-input-bar { padding: 14px 24px 20px; }
 }
 
+/* ============================================================
+   Connections Page — Platform login status cards
+   ============================================================ */
+
+.conn-api-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.conn-api-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--score-low);
+  flex-shrink: 0;
+}
+
+.conn-api-status__dot.is-online {
+  background: var(--score-high);
+  box-shadow: 0 0 8px rgba(78, 202, 122, 0.6);
+}
+
+.conn-api-status__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+}
+
+.conn-api-status__hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--focus-text-dim);
+  margin-left: auto;
+}
+
+.conn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.conn-card {
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.2s;
+}
+
+.conn-card--connected {
+  border-color: rgba(78, 202, 122, 0.3);
+}
+
+.conn-card--disconnected {
+  border-color: rgba(224, 96, 80, 0.25);
+}
+
+.conn-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.conn-card__icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.conn-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.conn-card__name {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+.conn-card__desc {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--focus-text-dim);
+  margin: 3px 0 0;
+  letter-spacing: 0.3px;
+}
+
+.conn-card__status {
+  flex-shrink: 0;
+}
+
+.conn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.conn-badge--ok {
+  background: rgba(78, 202, 122, 0.12);
+  color: var(--score-high);
+  border: 1px solid rgba(78, 202, 122, 0.3);
+}
+
+.conn-badge--off {
+  background: rgba(224, 96, 80, 0.1);
+  color: var(--score-low);
+  border: 1px solid rgba(224, 96, 80, 0.25);
+}
+
+.conn-badge--unknown {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--focus-text-dim);
+  border: 1px solid var(--border);
+}
+
+.conn-card__user {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--score-high);
+  margin: 0;
+}
+
+.conn-card__error {
+  font-size: 11px;
+  color: var(--score-low);
+  margin: 0;
+  opacity: 0.8;
+}
+
+.conn-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.conn-card__btn {
+  all: unset;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.conn-card__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.conn-card__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.conn-card__btn--primary {
+  background: var(--score-high);
+  color: #0e0e0d;
+  border-color: transparent;
+}
+
+.conn-card__btn--primary:hover:not(:disabled) {
+  background: var(--score-high);
+  opacity: 0.9;
+  color: #0e0e0d;
+  border-color: transparent;
+}
+
+.conn-message {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(78, 202, 122, 0.06);
+  border: 1px solid rgba(78, 202, 122, 0.3);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.conn-message__close {
+  all: unset;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--focus-text-dim);
+  padding: 0 4px;
+}
+
 /* Pillars */
 .welcome__pillars {
   display: flex;

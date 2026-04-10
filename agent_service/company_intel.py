@@ -71,7 +71,7 @@ def _start_crawl(
     start_page: int = 1,
     login_type: str = "qrcode",
     save_option: str = "jsonl",
-    headless: bool = False,
+    headless: bool = True,
     enable_comments: bool = False,
 ) -> dict:
     return _http_json(
