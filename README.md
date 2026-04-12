@@ -89,6 +89,7 @@ Lightweight project management with inline add bar. Projects feed into the AI's 
 | **Streaming UI** | Jobs appear one-by-one as scanned; scores fill in chunk-by-chunk |
 | **Self-Evolution** | Thumbs up/down feedback trains the system; persona auto-refreshes over time |
 | **Platform Connections** | One-page login management for BOSS / 知乎 / 小红书 / 微博 |
+| **Telegram Bot** | Mobile inbox — paste JDs / URLs / ask questions from anywhere |
 
 ---
 
@@ -182,6 +183,50 @@ Vantage calls any OpenAI-compatible endpoint. Switch with one env var:
 | **vLLM** | `OPENAI_BASE_URL=http://host:8000/v1` |
 | **Ollama** | `OPENAI_BASE_URL=http://localhost:11434/v1` |
 | **OpenAI** | `OPENAI_BASE_URL=https://api.openai.com/v1` |
+
+---
+
+## Telegram Bot — Mobile Inbox
+
+Vantage includes a Telegram bot that lets you interact with the system from your phone. No need to open the dashboard — paste a JD on the bus, get analysis by the time you're at the office.
+
+### What it does
+
+- **Paste a BOSS URL** → auto-fetches the full JD via Playwright, runs analysis, replies with score + verdict + opener draft
+- **Paste raw JD text** (≥ 200 chars, detects keywords like "岗位职责") → same analysis pipeline
+- **Ask free-text questions** → routed through Qwen function calling with 3 tools:
+  - `analyze_jd(text|url)` — analyze a new job
+  - `get_company_intel(company)` — pull social media intel (某乎/某书/某博)
+  - `get_agent_status()` — what's the pipeline doing right now
+- **Auto-chains intel collection** after JD analysis if a company is detected
+- **HTML formatted replies** with bold/code/links preserved (html.escape handles user content safely)
+
+### Architecture
+
+```
+┌──────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│ Telegram App │────▶│  Telegram Bot    │────▶│  Qwen (tool     │
+│ (你手机)      │     │  (python-         │     │   calling)       │
+│              │◀────│   telegram-bot)  │◀────│   dispatcher    │
+└──────────────┘     └────────┬────────┘     └────────┬────────┘
+                              │                       │
+                              ▼                       ▼
+                     ┌─────────────────┐    ┌──────────────────┐
+                     │  fetch_jd_url.py │    │  agent_service   │
+                     │  (Playwright)   │    │  (analyze/intel) │
+                     └─────────────────┘    └──────────────────┘
+```
+
+### Setup
+
+```bash
+# 1. Create a bot via @BotFather on Telegram, get the token
+# 2. Add to .env.local
+echo "TELEGRAM_BOT_TOKEN=your-bot-token" >> .env.local
+
+# 3. Run the bot (separate process, runs alongside Next.js dev)
+python3 scripts/telegram_bot.py
+```
 
 ---
 
